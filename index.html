@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070817" />
+  <meta name="description" content="靜下心來深呼吸，在夜空星芒的指引下抽牌。內建完整 78 張偉特塔羅牌義、4 種經典牌陣、3D 翻牌金粉特效與選配 AI 深度解牌。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="星語塔羅 Starlight Tarot — 神秘星空線上塔羅占卜" />
+  <meta property="og:description" content="免費線上抽牌體驗：每日單張指引、過去現在未來牌陣、戀人星軌牌陣，78 張燙金星空塔羅完整解讀！" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <title>星語塔羅 Starlight Tarot — 神秘星空塔羅占卜與牌義聖殿</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- 動態夜空星河與翻牌金粉粒子畫布 -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- 頂部星辰導覽列 -->
+    <header class="topbar">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="返回星語塔羅首頁">
+        <div class="brand-emblem">✦</div>
+        <div>
+          <span class="brand-title">星語塔羅</span>
+          <span class="brand-sub">Starlight Tarot</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主功能選單">
+        <button type="button" class="nav-tab active" data-view="sanctuary">✦ 占卜聖殿</button>
+        <button type="button" class="nav-tab" data-view="gallery">📖 牌義圖鑑</button>
+        <button type="button" class="nav-tab" data-view="history">📜 占卜日記</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-share-site" title="分享這個占卜網站給朋友試玩">
+          <span>📤</span>
+          <span>分享給朋友</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-sound-toggle" title="切換星辰水晶音效">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">星音</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-ai-settings" title="設定選配 Gemini AI 深度解牌金鑰">
+          <span class="ai-status-dot" id="ai-status-dot"></span>
+          <span id="ai-status-text">AI 占卜師</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 視圖一：占卜聖殿 ==================== -->
+    <main id="view-sanctuary" class="view-panel active">
+      <section class="hero-header">
+        <div class="cosmic-pill" id="cosmic-date-pill">☾ 星辰曆法載入中...</div>
+        <h1 class="hero-title">傾聽星辰與塔羅的低語</h1>
+        <p class="hero-desc">靜下心來深呼吸，在夜空星芒的指引下抽牌，洞悉過去、現在與未來的能量軌跡。</p>
+      </section>
+
+      <!-- Stage 1: 凝神許願與牌陣設定 -->
+      <div id="stage-setup" class="ritual-stage active">
+        <section class="glass-panel">
+          <h2 class="section-label"><span>Ⅰ.</span> 選擇你想探索的主題與心願</h2>
+          <div class="topic-row" id="topic-chips" role="radiogroup" aria-label="占卜主題"></div>
+
+          <div class="question-input-wrap">
+            <textarea
+              id="question-input"
+              class="question-input"
+              rows="2"
+              maxlength="240"
+              placeholder="請在心中默念你的問題，或在此寫下你想請教星辰的事（不填寫亦可直接進行當下指引）..."
+            ></textarea>
+          </div>
+
+          <div class="sample-prompts" id="sample-prompts"></div>
+
+          <div class="deck-settings-bar">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-size:0.86rem; color:var(--text-muted);">使用牌組：</span>
+              <div class="segmented-control" role="group" aria-label="牌組範圍">
+                <button type="button" class="seg-btn active" data-deck="major">22 張大阿爾克那（經典核心）</button>
+                <button type="button" class="seg-btn" data-deck="full">78 張完整偉特塔羅</button>
+              </div>
+            </div>
+
+            <label class="switch-label">
+              <input type="checkbox" id="toggle-reversals" checked />
+              <span>開啟正逆位解讀</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="glass-panel">
+          <h2 class="section-label"><span>Ⅱ.</span> 選擇星辰牌陣</h2>
+          <div class="spreads-grid" id="spreads-grid"></div>
+
+          <div class="cta-center">
+            <button type="button" class="btn-gold" id="btn-start-ritual">
+              <span>✦</span>
+              <span>進入星辰洗牌儀式</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Stage 2: 沉浸式洗牌與扇形抽牌 -->
+      <div id="stage-draw" class="ritual-stage">
+        <div class="ritual-context-bar">
+          <div class="ritual-question-display" id="ritual-summary-text"></div>
+          <button type="button" class="btn-secondary" id="btn-back-setup" style="padding:7px 15px; font-size:0.82rem;">
+            ← 修改問題或牌陣
+          </button>
+        </div>
+
+        <section class="glass-panel">
+          <!-- 洗牌動畫區 -->
+          <div id="shuffle-phase">
+            <div class="shuffle-arena" id="shuffle-arena"></div>
+            <p class="deck-fan-instruction">星辰牌陣正在洗牌共鳴中，請在心中專注默念你的問題...</p>
+            <div class="cta-center">
+              <button type="button" class="btn-secondary" id="btn-finish-shuffle">✦ 感應完成，展開牌海</button>
+            </div>
+          </div>
+
+          <!-- 互動抽牌區 -->
+          <div id="draw-interactive-zone" style="display:none;">
+            <div class="draw-slots-bar" id="draw-slots-bar"></div>
+            <p class="deck-fan-instruction" id="draw-progress-hint">請憑第一直覺從下方星河牌海中挑選星牌</p>
+
+            <div class="deck-fan-scroll">
+              <div class="deck-fan-track" id="deck-fan-track"></div>
+            </div>
+
+            <div class="cta-center" style="margin-top:14px;">
+              <button type="button" class="btn-secondary" id="btn-quick-draw">
+                ⚡ 直覺一鍵感應抽牌
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Stage 3: 3D 翻牌桌面與深度解析 -->
+      <div id="stage-reveal" class="ritual-stage">
+        <div class="ritual-context-bar">
+          <div class="ritual-question-display" id="reveal-question-banner"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-gold" id="btn-flip-all" style="padding:8px 18px; font-size:0.88rem;">
+              ✦ 一鍵翻開全部星牌
+            </button>
+            <button type="button" class="btn-secondary" id="btn-new-reading" style="padding:8px 16px; font-size:0.85rem;">
+              ↻ 重新占卜
+            </button>
+          </div>
+        </div>
+
+        <div id="shared-reading-banner" class="glass-panel" style="display:none; border-color:var(--gold-bright); text-align:center; padding:16px 20px;">
+          <div style="color:var(--gold-bright); font-family:var(--font-serif); font-size:1.05rem; margin-bottom:6px;">
+            ✦ 你正在觀看朋友分享的星辰塔羅占卜結果 ✦
+          </div>
+          <p style="margin:0 0 12px; font-size:0.88rem; color:var(--text-secondary);">
+            瀏覽下方牌陣解析後，你也可以親自向星辰許願抽牌！
+          </p>
+          <button type="button" class="btn-gold" id="btn-try-myself" style="padding:9px 24px; font-size:0.92rem;">
+            ✦ 我也要親自抽牌占卜
+          </button>
+        </div>
+
+        <section class="glass-panel">
+          <div class="spread-table" id="spread-table"></div>
+          <p id="flip-prompt-tip" style="text-align:center; color:var(--text-muted); font-size:0.86rem; margin:0;">
+            點擊牌背翻開星辰指引；翻開後再次點擊牌面可放大檢視完整牌義圖鑑
+          </p>
+        </section>
+
+        <!-- 逐張深度解牌與總結區 -->
+        <div class="reading-results-container" id="reading-results-area">
+          <div id="individual-readings-list"></div>
+          <div id="overall-synthesis-box" style="display:none;"></div>
+
+          <!-- ✨ 選配 Gemini AI 深度客製解牌與追問區 -->
+          <section class="ai-oracle-panel" id="ai-oracle-box" style="display:none;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+              <div>
+                <h3 class="section-label" style="margin-bottom:4px;">✨ 星辰 AI 占卜師・客製化連貫解牌</h3>
+                <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);" id="ai-panel-subtitle">
+                  結合你的具體提問與整組牌陣正逆位關聯，提供專屬深度剖析與互動追問（選配功能，免金鑰亦已顯示上方完整內建解牌）。
+                </p>
+              </div>
+              <button type="button" class="btn-gold" id="btn-run-ai-reading" style="padding:10px 22px; font-size:0.92rem;">
+                ✨ 召喚 AI 深度解牌
+              </button>
+            </div>
+
+            <div id="ai-response-container" class="ai-response-body"></div>
+
+            <form id="ai-followup-form" class="ai-followup-bar" style="display:none;">
+              <input
+                type="text"
+                id="ai-followup-input"
+                class="ai-followup-input"
+                maxlength="200"
+                placeholder="針對這次牌陣繼續追問占卜師（例如：那我接下來一週具體該怎麼做？）..."
+              />
+              <button type="submit" class="btn-secondary" id="btn-send-followup" style="padding:9px 18px;">
+                追問 ✦
+              </button>
+            </form>
+          </section>
+
+          <!-- 個人感悟筆記與分享工具 -->
+          <section class="glass-panel" id="post-reading-tools" style="display:none;">
+            <h3 class="section-label">📝 占卜感悟筆記（自動同步至占卜日記）</h3>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input
+                type="text"
+                id="note-input"
+                class="form-input"
+                style="flex:1; min-width:220px;"
+                maxlength="200"
+                placeholder="記下當下的心情、靈感或想提醒自己的話..."
+              />
+              <button type="button" class="btn-secondary" id="btn-save-note">儲存筆記</button>
+            </div>
+
+            <div class="result-actions-bar">
+              <button type="button" class="btn-gold" id="btn-share-reading-link" style="padding:10px 22px; font-size:0.9rem;">🔗 分享牌陣結果連結給朋友</button>
+              <button type="button" class="btn-secondary" id="btn-copy-reading">📋 複製完整解牌文字</button>
+              <button type="button" class="btn-secondary" id="btn-download-card">🖼️ 下載星空占卜紀念卡</button>
+              <button type="button" class="btn-secondary" id="btn-restart-bottom">✦ 再占卜一題</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 視圖二：78 張塔羅牌義圖鑑 ==================== -->
+    <section id="view-gallery" class="view-panel">
+      <div class="hero-header">
+        <div class="cosmic-pill">📖 完整偉特塔羅聖典</div>
+        <h2 class="hero-title">78 張星辰塔羅牌義圖鑑</h2>
+        <p class="hero-desc">探索 22 張大阿爾克那與 56 張小阿爾克那的象徵插畫、正逆位核心牌義與感情事業指引。</p>
+      </div>
+
+      <div class="glass-panel">
+        <div class="gallery-toolbar">
+          <input
+            type="search"
+            id="gallery-search"
+            class="search-box"
+            placeholder="搜尋牌名、英文、羅馬數字或關鍵字（如：太陽、戀人、財運、勇氣）..."
+          />
+          <div class="topic-row" id="gallery-suit-filters" style="margin-bottom:0;">
+            <button type="button" class="topic-chip active" data-suit="all">全部 (78)</button>
+            <button type="button" class="topic-chip" data-suit="major">大阿爾克那 (22)</button>
+            <button type="button" class="topic-chip" data-suit="wands">權杖・火 (14)</button>
+            <button type="button" class="topic-chip" data-suit="cups">聖杯・水 (14)</button>
+            <button type="button" class="topic-chip" data-suit="swords">寶劍・風 (14)</button>
+            <button type="button" class="topic-chip" data-suit="pentacles">錢幣・土 (14)</button>
+          </div>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 視圖三：占卜日記（歷史紀錄） ==================== -->
+    <section id="view-history" class="view-panel">
+      <div class="hero-header">
+        <div class="cosmic-pill">📜 靈魂軌跡封存</div>
+        <h2 class="hero-title">我的星辰占卜日記</h2>
+        <p class="hero-desc">回顧每一次與宇宙的對話、抽出的牌陣指引與你寫下的心靈感悟（儲存於本機瀏覽器）。</p>
+      </div>
+
+      <div class="glass-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+          <span id="history-count-label" style="color:var(--text-secondary); font-size:0.9rem;">共 0 筆占卜紀錄</span>
+          <button type="button" class="btn-secondary" id="btn-clear-history" style="padding:6px 14px; font-size:0.8rem;">
+            清空全部紀錄
+          </button>
+        </div>
+        <div class="history-list" id="history-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 彈窗一：單張塔羅牌詳情圖鑑 ==================== -->
+  <div class="modal-backdrop" id="modal-card-detail" role="dialog" aria-modal="true" aria-labelledby="modal-card-title">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="close-card-modal" aria-label="關閉">✕</button>
+      <div id="modal-card-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗二：選配 Gemini AI 占卜師金鑰設定 ==================== -->
+  <div class="modal-backdrop" id="modal-ai-settings" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-dialog" style="max-width:520px;">
+      <button type="button" class="modal-close" id="close-ai-modal" aria-label="關閉">✕</button>
+      <h3 class="section-label" id="ai-modal-title" style="font-size:1.2rem;">✨ 星辰 AI 占卜師設定（選配）</h3>
+      <p style="font-size:0.88rem; color:var(--text-secondary); margin-top:0;">
+        本應用已<strong>內建完整 78 張塔羅牌義與牌陣合成引擎</strong>，不填寫金鑰即可離線完整使用！<br />
+        若填入你的 Google Gemini API Key，即可針對你的具體煩惱進行客製化連貫解牌與多輪追問對話。
+      </p>
+
+      <div class="form-field">
+        <label for="input-gemini-key">Gemini API Key（僅儲存於本機瀏覽器 localStorage）</label>
+        <div style="display:flex; gap:8px;">
+          <input
+            type="password"
+            id="input-gemini-key"
+            class="form-input"
+            placeholder="貼上 AIzaSy... 開頭的 Gemini API Key"
+            autocomplete="off"
+          />
+          <button type="button" class="btn-secondary" id="btn-toggle-key-vis" style="padding:0 14px; border-radius:10px;">
+            顯示
+          </button>
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">
+          可前往 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--gold-bright);">Google AI Studio</a> 免費申請個人 API Key。
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="select-gemini-model">選擇解牌模型</label>
+        <select id="select-gemini-model" class="form-select">
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash（推薦：回應快速且解析細膩）</option>
+          <option value="gemini-2.0-flash">Gemini 2.0 Flash（輕快穩定）</option>
+          <option value="gemini-2.5-pro">Gemini 2.5 Pro（深度推理）</option>
+        </select>
+      </div>
+
+      <div id="ai-test-feedback" style="font-size:0.84rem; margin-bottom:14px; min-height:20px;"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-secondary" id="btn-clear-ai-key" style="padding:9px 16px; font-size:0.85rem;">
+          清除金鑰
+        </button>
+        <button type="button" class="btn-secondary" id="btn-test-ai-key" style="padding:9px 16px; font-size:0.85rem;">
+          測試連線
+        </button>
+        <button type="button" class="btn-gold" id="btn-save-ai-key" style="padding:9px 22px; font-size:0.9rem;">
+          儲存並啟用
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 浮動通知 Toast -->
+  <div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
+
+  <!-- 載入完整塔羅資料庫、SVG 牌面引擎、AI 解牌服務與主程式（相容直接開啟 index.html 與伺服器開啟） -->
+  <script src="js/tarot-data.js"></script>
+  <script src="js/tarot-minor-data.js"></script>
+  <script src="js/card-art.js"></script>
+  <script src="js/ai-service.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

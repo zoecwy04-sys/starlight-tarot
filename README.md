@@ -1,2 +1,9 @@
-# starlight-tarot
-Starlight Tarot - Mystical Tarot Divination Web App
+# ✦ 星語塔羅 Starlight Tarot
+
+神秘星空奇幻風線上塔羅占卜 Web App —— 支援手機與電腦瀏覽器直接開啟體驗。
+
+- **線上試玩網址**：https://zoecwy04-sys.github.io/starlight-tarot/
+- **內建完整 78 張偉特塔羅牌義**（22 張大阿爾克那 ＋ 56 張小阿爾克那，含正逆位與專屬燙金星空 SVG 牌面）
+- **4 種經典牌陣**：每日星辰指引、時間之流（過去／現在／未來）、問題破局（現況／阻礙／對策）、戀人星軌（你／對方／關係發展）
+- **朋友互動分享**：可一鍵分享占卜網站連結、個人牌陣結果專屬網址，或下載高畫質星空占卜紀念卡（PNG）
+- **選配 Gemini AI 占卜師**：免金鑰即可完整解牌；選填個人 Gemini API Key（僅存於本機 `localStorage`）可獲得客製化連貫解牌與多輪追問

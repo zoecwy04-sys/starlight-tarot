@@ -1,0 +1,18 @@
+{
+  "name": "星語塔羅 Starlight Tarot",
+  "short_name": "星語塔羅",
+  "description": "神秘星空奇幻風塔羅占卜 Web App — 內建完整 78 張偉特塔羅牌義、4 種牌陣與 3D 翻牌互動",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050611",
+  "theme_color": "#070817",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
